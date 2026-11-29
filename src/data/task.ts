@@ -5,8 +5,8 @@ import { accept } from "../domain/model";
 export const TASK = "qstride-route-v1";
 export function ingest(locations: LocationObject[]) {
   repo.atomic(() => {
-    const s = repo.sessions().find((x) => x.state === "recording");
-    if (!s) return;
+    const s = repo.active();
+    if (s?.state !== "recording") return;
     let prev = repo.latest(s.id);
     for (const l of [...locations].sort((a, b) => a.timestamp - b.timestamp)) {
       const c = l.coords;

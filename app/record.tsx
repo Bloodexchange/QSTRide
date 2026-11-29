@@ -74,6 +74,7 @@ export default function Record() {
             : points.length + " GPS points"}
         </T>
       )}
+      {s?.state === "recording" && track.foregroundOnly() && <T muted>Keep QSTRide open. Location is available in the foreground.</T>}
       <RouteMap groups={sections(points, false)} live={last} />
       <Card>
         <T muted>Distance</T>

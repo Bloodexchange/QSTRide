@@ -13,6 +13,7 @@ function db() {
   return d;
 }
 export const repo = {
+  active: () => db().getFirstSync<Session>("SELECT * FROM sessions WHERE state!='saved' LIMIT 1") ?? undefined,
   sessions: () =>
     db().getAllSync<Session>("SELECT * FROM sessions ORDER BY start DESC"),
   fixes: (id: string) =>

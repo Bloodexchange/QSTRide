@@ -9,6 +9,7 @@ function write(key: string, v: unknown) {
 const sessions = () => read<Session[]>("sessions", []),
   fixes = (id: string) => read<Fix[]>(id, []);
 export const repo = {
+  active: () => sessions().find(s => s.state !== "saved"),
   sessions,
   fixes,
   latest: (id: string) => fixes(id).at(-1),

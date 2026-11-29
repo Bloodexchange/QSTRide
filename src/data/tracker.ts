@@ -4,9 +4,10 @@ import { repo } from "./db";
 import { TASK, ingest } from "./task";
 import { Sport, Session } from "../domain/model";
 let watch: L.LocationSubscription | undefined;
-export const active = () => repo.sessions().find((s) => s.state !== "saved");
-async function listen() {
-  if (Platform.OS === "web") {
+export const active = repo.active;
+export const foregroundOnly = () => !!watch;
+async function listen(background: boolean) {
+  if (!background) {
     if (!watch)
       watch = await L.watchPositionAsync(
         { accuracy: L.Accuracy.High, distanceInterval: 5 },
@@ -31,14 +32,10 @@ async function listen() {
 async function permission() {
   if (!(await L.requestForegroundPermissionsAsync()).granted)
     throw Error("Enable location in system settings and try again.");
-  if (
-    Platform.OS !== "web" &&
-    !(await L.requestBackgroundPermissionsAsync()).granted
-  )
-    throw Error("Allow background location to record with your screen locked.");
+  return Platform.OS !== "web" && (await L.requestBackgroundPermissionsAsync()).granted;
 }
 export async function start(sport: Sport) {
-  await permission();
+  const background = await permission();
   if (active()) throw Error("Open your unfinished activity first.");
   const now = Date.now(),
     s: Session = {
@@ -56,7 +53,7 @@ export async function start(sport: Sport) {
     };
   repo.put(s);
   try {
-    await listen();
+    await listen(background);
   } catch (e) {
     repo.put({ ...s, state: "paused" });
     throw e;
@@ -79,12 +76,12 @@ export async function pause() {
   await stop();
 }
 export async function resume() {
-  await permission();
+  const background = await permission();
   const s = active();
   if (s?.state !== "paused") return;
   repo.put({ ...s, state: "recording", since: Date.now(), seg: s.seg + 1 });
   try {
-    await listen();
+    await listen(background);
   } catch (e) {
     repo.put(s);
     throw e;
@@ -108,7 +105,7 @@ export function save() {
 }
 export async function recover() {
   const s = active();
-  if (s?.state !== "recording") return;
+  if (s?.state !== "recording" || watch) return;
   if (
     Platform.OS === "web" ||
     !(await L.hasStartedLocationUpdatesAsync(TASK))
