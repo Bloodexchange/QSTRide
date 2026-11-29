@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "QSTRide",
+    "slug": "qstride",
+    "version": "0.1.0",
+    "scheme": "qstride",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "app.qstride.mobile",
+      "allowBackup": false,
+      "edgeToEdgeEnabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "app.qstride.mobile",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true,
+          "locationAlwaysAndWhenInUsePermission": "Record your workout route when the screen is locked.",
+          "locationWhenInUsePermission": "Measure your workout route and distance."
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
