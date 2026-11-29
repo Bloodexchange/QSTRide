@@ -1,0 +1,13 @@
+# Progress
+Initial inspection: empty repository with local design skills. Read UI UX Pro Max, Animate, Apple Design and Better Interface. Native motion uses Reanimated. MapLibre 11.4 supports Expo 54 / RN 0.81 new architecture. Headroom and Playwright tools discovered.
+
+## Implementation ledger
+
+1. Foundation. Added Expo Router tabs and the development-client entry point. Expo selected SDK 54 native dependency versions.
+2. Design. Added shared dark/light tokens, scalable type, accessible buttons, responsive cards, empty states and an original provisional launcher icon.
+3. Maps. Connected native MapLibre and a platform-specific MapLibre GL JS preview. Included online style selection, route overlays, zoom, full screen and attribution.
+4. Recording. Added native location task, durable start/pause/resume/finish state and interrupted-session reconciliation. Four Node tests passed for filtering, gaps, privacy and elapsed time.
+5. Storage. Added private native SQLite database with foreign keys, one unfinished session, transactional GPS batches and persisted settings. Added history, local favourites, GPX and JSON exports.
+6. Analytics. Connected weekly distance, time, ascent, goals, measured speed and elevation charts, running pace and session timeline to locally recorded activities.
+7. Motion. Added reduced-motion-aware measurement transitions and a swipe-dismiss statistics sheet. Profile, History and Explore share selectable filters.
+8. Validation in progress. Playwright opened the local preview at 390 × 844. Verified the startup page beside the Codex chat inside the existing VS Code workspace. The installed MCP exposes its own browser. ADB reported zero connected devices. Physical background delivery still needs device validation.

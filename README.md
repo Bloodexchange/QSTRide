@@ -1,0 +1,16 @@
+# QSTRide
+Every Move Matters. A local-first activity recorder built with Expo, React Native, TypeScript and MapLibre. The QS monogram is a replaceable brand concept.
+
+## Run
+Use Node 22.13+ and npm. Run `npm ci`, then `npm start` for an installed development client. For the browser run `npm run web -- --localhost --port 8081`. Open http://localhost:8081. In VS Code use the **QSTRide · Live preview** launch configuration. Metro serves Fast Refresh. Playwright uses a separate browser context on the same address.
+
+## Android
+Install JDK 17, Android SDK Platform 36, build tools, NDK 27.1.12297006 and CMake. Set ANDROID_HOME and JAVA_HOME. Run `npx expo prebuild --platform android` and `npx expo run:android` with an attached device. Expo Go cannot load MapLibre or run this background task. For a self-contained local APK run `android/gradlew.bat -p android assembleRelease`. The default generated release variant uses the local development signing key. Supply your own private signing configuration for store distribution. Keep signing material outside source control. Build iOS with Xcode on macOS.
+
+## Recording and privacy
+Choose a sport, allow precise and background location, start, pause/resume, finish, then save. Android uses a foreground service. Native sessions and points persist in SQLite. On restart an interrupted session can be resumed or saved. System force-stop, battery restrictions and withdrawn permissions can interrupt delivery. GPS requires a usable satellite/location fix. Map tiles require network access. No downloadable offline map packs. OpenFreeMap, OpenMapTiles and OpenStreetMap attribution is shown on maps.
+
+Saved map previews and exports hide fixes within 200 metres of the first and last points by default, including return visits. Complete records stay locally available to the user. This setting cannot guarantee anonymity. Browser preview uses browser-local storage, browser location and foreground tracking. Changing origin or clearing site data affects preview history.
+
+## Verification
+Run `npm test`, `npm run typecheck` and `npx expo install --check`. See PROGRESS.md for executed checks. For native acceptance, walk or inject an emulator route, lock/unlock, pause while moving, resume, disconnect network, save, reopen and export GPX. Check location denial and interrupted sessions. Repeat on a physical device to assess battery and lock-screen delivery.

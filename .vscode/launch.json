@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "QSTRide · Live preview",
+      "type": "editor-browser",
+      "request": "launch",
+      "url": "http://localhost:8081"
+    }
+  ]
+}
