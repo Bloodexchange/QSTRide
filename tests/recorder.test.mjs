@@ -1,0 +1,116 @@
+// Exercise the native adapter's real SQL against a temporary SQLite database.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import vm from "node:vm";
+import ts from "typescript";
+import * as model from "../src/domain/model.ts";
+function load(file, deps) {
+  const code = ts.transpileModule(
+    readFileSync(new URL(file, import.meta.url), "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
+    },
+  ).outputText;
+  const exports = {};
+  vm.runInNewContext(code, {
+    exports,
+    Date,
+    Math,
+    require: (key) => {
+      if (!(key in deps)) throw Error(key);
+      return deps[key];
+    },
+  });
+  return exports;
+}
+test("native SQL and recorder lifecycle with controlled location deliveries", async () => {
+  const db = new DatabaseSync(":memory:");
+  const adapter = {
+    execSync: (sql) => db.exec(sql),
+    getAllSync: (q, ...p) => db.prepare(q).all(...p),
+    getFirstSync: (q, ...p) => db.prepare(q).get(...p),
+    runSync: (q, ...p) => db.prepare(q).run(...p),
+    withTransactionSync: (fn) => {
+      db.exec("BEGIN");
+      try {
+        fn();
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+    },
+  };
+  const { repo } = load("../src/data/db.ts", {
+    "expo-sqlite": { openDatabaseSync: () => adapter },
+  });
+  let callback,
+    registered = false,
+    allowed = false;
+  const task = load("../src/data/task.ts", {
+    "./db": { repo },
+    "../domain/model": model,
+    "expo-task-manager": {
+      isTaskDefined: () => false,
+      defineTask: (_, fn) => {
+        callback = fn;
+      },
+    },
+  });
+  const location = {
+    Accuracy: { High: 4 },
+    ActivityType: { Fitness: 3 },
+    requestForegroundPermissionsAsync: async () => ({ granted: allowed }),
+    requestBackgroundPermissionsAsync: async () => ({ granted: true }),
+    hasStartedLocationUpdatesAsync: async () => registered,
+    startLocationUpdatesAsync: async () => {
+      registered = true;
+    },
+    stopLocationUpdatesAsync: async () => {
+      registered = false;
+    },
+  };
+  const track = load("../src/data/tracker.ts", {
+    "./db": { repo },
+    "./task": task,
+    "react-native": { Platform: { OS: "android" } },
+    "expo-location": location,
+  });
+  await assert.rejects(track.start("Walking"));
+  assert.equal(repo.sessions().length, 0);
+  allowed = true;
+  await track.start("Walking");
+  assert.ok(registered);
+  const s = track.active();
+  await assert.rejects(track.start("Running"));
+  const coords = {
+    latitude: 0,
+    longitude: 0,
+    accuracy: 3,
+    altitude: 100,
+    altitudeAccuracy: 1,
+  };
+  callback({ data: { locations: [{ timestamp: s.since, coords }] } });
+  assert.equal(repo.fixes(s.id).length, 1);
+  await track.pause();
+  assert.equal(registered, false);
+  callback({ data: { locations: [{ timestamp: s.since + 1000, coords }] } });
+  assert.equal(repo.fixes(s.id).length, 1);
+  await track.resume();
+  assert.equal(track.active().seg, 1);
+  registered = false;
+  await track.recover();
+  assert.equal(track.active().state, "paused");
+  await track.finish();
+  track.save();
+  assert.equal(track.active(), undefined);
+  assert.equal(repo.sessions()[0].state, "saved");
+  repo.remove(s.id);
+  assert.equal(repo.fixes(s.id).length, 0);
+  db.close();
+});

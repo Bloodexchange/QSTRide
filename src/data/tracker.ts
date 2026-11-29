@@ -1,0 +1,123 @@
+import * as L from "expo-location";
+import { Platform } from "react-native";
+import { repo } from "./db";
+import { TASK, ingest } from "./task";
+import { Sport, Session } from "../domain/model";
+let watch: L.LocationSubscription | undefined;
+export const active = () => repo.sessions().find((s) => s.state !== "saved");
+async function listen() {
+  if (Platform.OS === "web") {
+    if (!watch)
+      watch = await L.watchPositionAsync(
+        { accuracy: L.Accuracy.High, distanceInterval: 5 },
+        (l) => ingest([l]),
+      );
+    return;
+  }
+  if (!(await L.hasStartedLocationUpdatesAsync(TASK)))
+    await L.startLocationUpdatesAsync(TASK, {
+      accuracy: L.Accuracy.High,
+      distanceInterval: 5,
+      timeInterval: 4000,
+      activityType: L.ActivityType.Fitness,
+      pausesUpdatesAutomatically: false,
+      showsBackgroundLocationIndicator: true,
+      foregroundService: {
+        notificationTitle: "QSTRide is recording",
+        notificationBody: "Your workout route is being saved on this device.",
+      },
+    });
+}
+async function permission() {
+  if (!(await L.requestForegroundPermissionsAsync()).granted)
+    throw Error("Enable location in system settings and try again.");
+  if (
+    Platform.OS !== "web" &&
+    !(await L.requestBackgroundPermissionsAsync()).granted
+  )
+    throw Error("Allow background location to record with your screen locked.");
+}
+export async function start(sport: Sport) {
+  await permission();
+  if (active()) throw Error("Open your unfinished activity first.");
+  const now = Date.now(),
+    s: Session = {
+      id:
+        "qs-" + now.toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+      name: sport + " · " + new Date(now).toLocaleDateString(),
+      start: now,
+      end: null,
+      elapsed: 0,
+      since: now,
+      state: "recording",
+      seg: 0,
+      sport,
+      star: 0,
+    };
+  repo.put(s);
+  try {
+    await listen();
+  } catch (e) {
+    repo.put({ ...s, state: "paused" });
+    throw e;
+  }
+}
+async function stop() {
+  watch?.remove();
+  watch = undefined;
+  if (Platform.OS !== "web" && (await L.hasStartedLocationUpdatesAsync(TASK)))
+    await L.stopLocationUpdatesAsync(TASK);
+}
+export async function pause() {
+  const s = active();
+  if (s?.state !== "recording") return;
+  repo.put({
+    ...s,
+    state: "paused",
+    elapsed: s.elapsed + Date.now() - s.since,
+  });
+  await stop();
+}
+export async function resume() {
+  await permission();
+  const s = active();
+  if (s?.state !== "paused") return;
+  repo.put({ ...s, state: "recording", since: Date.now(), seg: s.seg + 1 });
+  try {
+    await listen();
+  } catch (e) {
+    repo.put(s);
+    throw e;
+  }
+}
+export async function finish() {
+  await pause();
+  const s = active();
+  if (s?.state === "paused")
+    repo.put({ ...s, state: "finished", end: Date.now() });
+}
+export async function discard() {
+  await pause();
+  await stop();
+  const s = active();
+  if (s) repo.remove(s.id);
+}
+export function save() {
+  const s = active();
+  if (s?.state === "finished") repo.put({ ...s, state: "saved" });
+}
+export async function recover() {
+  const s = active();
+  if (s?.state !== "recording") return;
+  if (
+    Platform.OS === "web" ||
+    !(await L.hasStartedLocationUpdatesAsync(TASK))
+  ) {
+    const t = repo.latest(s.id)?.t ?? s.since;
+    repo.put({
+      ...s,
+      state: "paused",
+      elapsed: s.elapsed + Math.max(0, t - s.since),
+    });
+  }
+}
