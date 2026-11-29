@@ -80,7 +80,7 @@ export default function Home() {
         <View style={{ ...row, justifyContent: "space-between" }}>
           <T bold>This week</T>
           <T muted size={13}>
-            {week.length} workouts
+            {week.length} {week.length === 1 ? "workout" : "workouts"}
           </T>
         </View>
         <T muted size={13}>
@@ -93,6 +93,7 @@ export default function Home() {
           </T>
         </T>
         <Chart
+          weekly
           values={days.map(
             (d) =>
               week
@@ -103,7 +104,7 @@ export default function Home() {
               (p.imperial ? 1609.344 : 1000),
           )}
           labels={days.map((d) =>
-            d.toLocaleDateString(undefined, { weekday: "long" }),
+            d.toLocaleDateString("en", { weekday: "long" }),
           )}
           unit={unit}
         />
