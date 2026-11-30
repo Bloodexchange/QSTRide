@@ -1,5 +1,7 @@
 # Progress
 
+- Browser regression: four controlled GPS points, pause/resume, implausible jump rejection for both stored route and live marker, and confirmed discard passed. Imperial elevation conversion passed Home/Profile checks and was restored to Metric. TypeScript passed. Added GPX empty-route explanation and precise resume-timeline wording.
+
 - Added Windows build script and usage instructions; PowerShell syntax validation passed. Connected Samsung reports Android API 36. GitHub account verified as Bloodexchange; publication waits for application readiness, as requested.
 
 - Accessibility refinement: selected choices expose state plus a checkmark; input boundary contrast measured at 4.44:1 dark / 4.50:1 light. Playwright exercised Space selection, Escape dismissal and the scrollable statistics sheet at 320 × 422, then visually inspected 390 × 844. Zero console errors; TypeScript passed. Screen-reader hardware testing remains unverified.

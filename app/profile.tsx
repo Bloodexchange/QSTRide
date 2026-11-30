@@ -4,7 +4,7 @@ import * as L from "expo-location";
 import { Page, Card, T, B, sports, usePrefs } from "../src/components/ui";
 import { Choices, Field } from "../src/components/form";
 import { repo } from "../src/data/db";
-import { history, distance, useRefresh } from "../src/data/hooks";
+import { history, distance, elevation, useRefresh } from "../src/data/hooks";
 import { share } from "../src/data/share";
 import { sections, seconds, clock } from "../src/domain/model";
 export default function Profile() {
@@ -55,7 +55,7 @@ export default function Profile() {
         <T bold>Lifetime activity</T>
         <T>{distance(all.reduce((total,s)=>total+s.stats.distance,0),pref.imperial)} {pref.imperial?'mi':'km'} recorded</T>
         <T>{clock(all.reduce((total,s)=>total+seconds(s),0))} total time</T>
-        <T>{Math.round(all.reduce((total,s)=>total+s.stats.gain,0))} m elevation gain</T>
+        <T>{elevation(all.reduce((total,s)=>total+s.stats.gain,0),pref.imperial)} elevation gain</T>
       </Card>
       <Card>
         <T bold>Personal records</T>

@@ -18,7 +18,7 @@ import {
   usePalette,
 } from "../src/components/ui";
 import { Chart } from "../src/components/Chart";
-import { history, useRefresh, distance } from "../src/data/hooks";
+import { history, useRefresh, distance, elevation } from "../src/data/hooks";
 import { seconds, clock } from "../src/domain/model";
 import { active } from "../src/data/tracker";
 export default function Home() {
@@ -113,7 +113,7 @@ export default function Home() {
             {clock(week.reduce((n, s) => n + seconds(s), 0))} total time
           </T>
           <T muted>
-            {Math.round(week.reduce((n, s) => n + s.stats.gain, 0))} m ascent
+            {elevation(week.reduce((n, s) => n + s.stats.gain, 0), p.imperial)} ascent
           </T>
         </View>
       </Card>

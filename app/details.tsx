@@ -6,7 +6,7 @@ import { Chart } from "../src/components/Chart";
 import RouteMap from "../src/components/RouteMap";
 import { repo } from "../src/data/db";
 import { share } from "../src/data/share";
-import { useRefresh, distance, velocity } from "../src/data/hooks";
+import { useRefresh, distance, velocity, elevation } from "../src/data/hooks";
 import { gpx, metrics, sections, seconds, clock } from "../src/domain/model";
 export default function Details() {
   const { id } = useLocalSearchParams<{ id: string }>(),
@@ -53,7 +53,7 @@ export default function Details() {
           Average {velocity(m.avg, p.imperial)} · Max{" "}
           {velocity(m.max, p.imperial)}
         </T>
-        <T>Elevation gain {alts.length ? Math.round(m.gain) + " m" : "—"}</T>
+        <T>Elevation gain {alts.length ? elevation(m.gain,p.imperial) : "—"}</T>
         {s.sport === "Running" && (
           <T>
             Pace{" "}
@@ -72,9 +72,9 @@ export default function Details() {
         />
         <T bold>Elevation</T>
         <Chart
-          values={alts.map((x) => x.alt!)}
+          values={alts.map((x) => x.alt! * (p.imperial ? 3.28084 : 1))}
           labels={alts.map((x) => when(x.t))}
-          unit="m"
+          unit={p.imperial ? "ft" : "m"}
         />
       </Card>
       <Card>
@@ -83,7 +83,7 @@ export default function Details() {
         {points
           .filter((x, i) => i > 0 && x.seg !== points[i - 1].seg)
           .map((x) => (
-            <T key={x.t}>Resumed {when(x.t)}</T>
+            <T key={x.t}>First GPS fix after resume {when(x.t)}</T>
           ))}
         <T>Finish {s.end ? when(s.end) : "—"}</T>
       </Card>
@@ -119,6 +119,9 @@ export default function Details() {
           )
         }
       />
+      {!groups.length && <T muted>{points.length
+        ? "This route is inside the hidden endpoint zones. To export it, change Location privacy in Profile."
+        : "No GPS points were recorded for this activity. A GPX route is unavailable."}</T>}
       {!!error && <T>{error}</T>}
       <B
         title="Delete activity"

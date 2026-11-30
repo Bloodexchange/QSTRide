@@ -7,7 +7,7 @@ import { Choices, confirmRemove } from "../src/components/form";
 import { clock, metrics, seconds, sections, Sport } from "../src/domain/model";
 import { repo } from "../src/data/db";
 import * as track from "../src/data/tracker";
-import { useRefresh, distance, velocity } from "../src/data/hooks";
+import { useRefresh, distance, velocity, elevation } from "../src/data/hooks";
 import RouteMap from "../src/components/RouteMap";
 import StatsSheet from "../src/components/StatsSheet";
 import { Reading } from "../src/components/Reading";
@@ -70,7 +70,7 @@ export default function Record() {
           {s.sport} · {s.state} ·{" "}
           {s.state === "recording"
             ? fresh
-              ? "GPS ±" + Math.round(last.acc) + " m"
+              ? "GPS ±" + elevation(last.acc,pref.imperial)
               : "Waiting for GPS"
             : points.length + " GPS points"}
         </T>
@@ -98,7 +98,7 @@ export default function Record() {
         <T>Maximum speed {velocity(m.max, pref.imperial)}</T>
         <T>
           Ascent{" "}
-          {points.some((p) => p.alt !== null) ? Math.round(m.gain) + " m" : "—"}
+          {points.some((p) => p.alt !== null) ? elevation(m.gain,pref.imperial) : "—"}
         </T>
         <T>Accepted GPS points {points.length}</T>
       </StatsSheet>

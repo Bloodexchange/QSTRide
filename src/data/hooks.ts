@@ -34,6 +34,9 @@ export function history() {
 export function distance(m: number, imperial: boolean) {
   return (m / (imperial ? 1609.344 : 1000)).toFixed(2);
 }
+export function elevation(m: number, imperial: boolean) {
+  return Math.round(m * (imperial ? 3.28084 : 1)) + (imperial ? " ft" : " m");
+}
 export function velocity(v: number, imperial: boolean) {
   return (
     (v * (imperial ? 2.23694 : 3.6)).toFixed(1) +
