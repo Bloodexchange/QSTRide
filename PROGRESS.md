@@ -1,5 +1,7 @@
 # Progress
 
+- Headroom round trip verified byte for byte. Gradle resolved Expo modules and failed on React Native variants because a cached autolinking JSON file still held misdecoded paths. Invalidated that generated file and restarted with UTF-8. The Windows build script now refreshes it. APK pending and no device currently connected.
+
 - Browser regression: four controlled GPS points, pause/resume, implausible jump rejection for both stored route and live marker, and confirmed discard passed. Imperial elevation conversion passed Home/Profile checks and was restored to Metric. TypeScript passed. Added GPX empty-route explanation and precise resume-timeline wording.
 
 - Added Windows build script and usage instructions; PowerShell syntax validation passed. Connected Samsung reports Android API 36. GitHub account verified as Bloodexchange; publication waits for application readiness, as requested.

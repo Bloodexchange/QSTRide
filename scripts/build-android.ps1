@@ -25,6 +25,11 @@ try {
         & npx.cmd expo prebuild --platform android --no-install
         if ($LASTEXITCODE -ne 0) { throw 'Android prebuild failed.' }
     }
+    # Refresh Gradle's generated paths after a project move or an encoding change.
+    $autolinking = 'android/build/generated/autolinking/autolinking.json'
+    if (Test-Path -LiteralPath $autolinking) {
+        Remove-Item -LiteralPath $autolinking
+    }
     Push-Location android
     try {
         & .\gradlew.bat assembleRelease "-PreactNativeArchitectures=$Architecture" "--max-workers=$Workers" --no-daemon --console=plain '-Pkotlin.compiler.execution.strategy=in-process' '-Pandroid.overridePathCheck=true'
