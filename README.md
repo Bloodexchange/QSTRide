@@ -15,4 +15,12 @@ Choose a sport, allow precise and background location, start, pause/resume, fini
 Saved map previews and exports hide fixes within 200 metres of the first and last points by default, including return visits. Complete records stay locally available to the user. This setting cannot guarantee anonymity. Browser preview uses browser-local storage, browser location and foreground tracking. Changing origin or clearing site data affects preview history.
 
 ## Verification
+
+## Current limitations
+
+Native background delivery and battery usage still require a physical device test. GPS moving time, speed between fixes and elevation gain are estimates and depend on sensor accuracy. Altitude is omitted when its accuracy is unavailable or poor. Explicit pause periods and location gaps longer than 90 seconds are excluded from connecting route segments. The avatar currently uses initials. No downloadable offline map packs or cloud sync are implemented. The browser preview's geolocation runs while the page is open.
+
+The dependency audit after updating MapLibre GL JS reports zero critical issues, five high and sixteen moderate issues in the SDK dependency tree. A distribution release needs an SDK/dependency upgrade review and a private signing key. The current native project uses a development signing configuration.
+
+## Test commands
 Run `npm test`, `npm run typecheck` and `npx expo install --check`. See PROGRESS.md for executed checks. For native acceptance, walk or inject an emulator route, lock/unlock, pause while moving, resume, disconnect network, save, reopen and export GPX. Check location denial and interrupted sessions. Repeat on a physical device to assess battery and lock-screen delivery.
