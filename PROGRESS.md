@@ -1,5 +1,7 @@
 # Progress
 
+- Cold-start recovery now preserves the route, pauses at the last reliable location time and clears any stale native task registration. Resuming starts a new segment. All six Node tests, including the SQLite lifecycle regression with a simulated runtime restart, and TypeScript passed. Playwright at 390 × 844 delivered a controlled location, reloaded the page, confirmed the retained fix, resumed and discarded the draft. No console errors in the successful run. The Android retry resolved all eight cached React Native project paths and reached native configuration.
+
 - Headroom round trip verified byte for byte. Gradle resolved Expo modules and failed on React Native variants because a cached autolinking JSON file still held misdecoded paths. Invalidated that generated file and restarted with UTF-8. The Windows build script now refreshes it. APK pending and no device currently connected.
 
 - Browser regression: four controlled GPS points, pause/resume, implausible jump rejection for both stored route and live marker, and confirmed discard passed. Imperial elevation conversion passed Home/Profile checks and was restored to Metric. TypeScript passed. Added GPX empty-route explanation and precise resume-timeline wording.

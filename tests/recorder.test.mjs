@@ -76,13 +76,14 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
       registered = false;
     },
   };
-  const track = load("../src/data/tracker.ts", {
+  const loadTracker = () => load("../src/data/tracker.ts", {
     "./db": { repo },
     "./task": task,
     "./locationWatcher": {watchForeground: location.watchPositionAsync},
     "react-native": { Platform: { OS: "android" } },
     "expo-location": location,
   });
+  let track = loadTracker();
   await assert.rejects(track.start("Walking"));
   assert.equal(repo.sessions().length, 0);
   allowed = true;
@@ -112,9 +113,21 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
   assert.equal(repo.fixes(s.id).length, 1);
   await track.resume();
   assert.equal(track.active().seg, 1);
-  registered = false;
+  await track.recover();
+  assert.equal(track.active().state, "recording");
+  const resumed = track.active();
+  const lastFixTime = resumed.since + 1000;
+  await callback({ data: { locations: [{ timestamp: lastFixTime, coords }] } });
+  assert.ok(registered, "native registration survives the simulated runtime restart");
+  track = loadTracker();
   await track.recover();
   assert.equal(track.active().state, "paused");
+  assert.equal(track.active().elapsed, resumed.elapsed + 1000);
+  assert.equal(repo.fixes(s.id).length, 2);
+  assert.equal(registered, false);
+  await track.resume();
+  assert.equal(track.active().seg, 2);
+  assert.ok(registered);
   await track.finish();
   track.save();
   assert.equal(track.active(), undefined);

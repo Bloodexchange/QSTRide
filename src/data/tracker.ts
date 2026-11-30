@@ -5,6 +5,7 @@ import { TASK, ingest } from "./task";
 import {watchForeground} from './locationWatcher';
 import { Sport, Session } from "../domain/model";
 let watch: L.LocationSubscription | undefined;
+let backgroundListening = false;
 export const active = repo.active;
 export const foregroundOnly = () => !!watch;
 async function listen(background: boolean) {
@@ -26,6 +27,7 @@ async function listen(background: boolean) {
         notificationBody: "Your workout route is being saved on this device.",
       },
     });
+  backgroundListening = true;
 }
 async function permission() {
   if (!(await L.requestForegroundPermissionsAsync()).granted)
@@ -60,6 +62,7 @@ export async function start(sport: Sport) {
 async function stop() {
   watch?.remove();
   watch = undefined;
+  backgroundListening = false;
   if (Platform.OS !== "web" && (await L.hasStartedLocationUpdatesAsync(TASK)))
     await L.stopLocationUpdatesAsync(TASK);
 }
@@ -102,17 +105,17 @@ export function save() {
   if (s?.state === "finished") repo.put({ ...s, state: "saved" });
 }
 export async function recover() {
-  const s = active();
-  if (s?.state !== "recording" || watch) return;
-  if (
-    Platform.OS === "web" ||
-    !(await L.hasStartedLocationUpdatesAsync(TASK))
-  ) {
+  if (watch || backgroundListening) return;
+  // A native task registration can outlive its JavaScript runtime.
+  repo.atomic(() => {
+    const s = active();
+    if (s?.state !== "recording") return;
     const t = repo.reading(s.id)?.t ?? repo.latest(s.id)?.t ?? s.since;
     repo.put({
       ...s,
       state: "paused",
       elapsed: s.elapsed + Math.max(0, t - s.since),
     });
-  }
+  });
+  await stop();
 }
