@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Modal, Pressable, View, Text } from "react-native";
+import { Modal, Pressable, View, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Gesture,
@@ -54,8 +54,10 @@ export default function StatsSheet({
               backgroundColor: c.card,
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
+              maxHeight: "90%",
             }}
           >
+            <ScrollView contentContainerStyle={{flexGrow: 1}}>
             <SafeAreaView edges={["bottom"]} style={{ padding: 20, gap: 14 }}>
               <GestureDetector gesture={swipe}>
                 <View style={{ alignItems: "center", padding: 12 }}>
@@ -75,6 +77,7 @@ export default function StatsSheet({
               {children}
               <B title="Done" active onPress={close} />
             </SafeAreaView>
+            </ScrollView>
           </Animated.View>
         </GestureHandlerRootView>
       </Modal>

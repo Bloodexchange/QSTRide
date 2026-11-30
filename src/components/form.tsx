@@ -24,7 +24,7 @@ export function Field({
         color: c.ink,
         fontSize: 17,
         borderWidth: 1,
-        borderColor: c.line,
+        borderColor: c.inputLine,
         padding: 12,
         borderRadius: 12,
         minHeight: 48,
@@ -44,7 +44,7 @@ export function Choices({
   return (
     <View style={row}>
       {items.map((s) => (
-        <B key={s} title={s} active={s === value} onPress={() => set(s)} />
+        <B key={s} title={s} active={s === value} selected={s === value} onPress={() => set(s)} />
       ))}
     </View>
   );

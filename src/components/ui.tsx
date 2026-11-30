@@ -28,6 +28,7 @@ export function usePalette() {
         ink: "#181C15",
         muted: "#56604F",
         line: "#CDD2C6",
+        inputLine: "#72796B",
         accent: "#416000",
       }
     : {
@@ -36,6 +37,7 @@ export function usePalette() {
         ink: "#FFFFFF",
         muted: "#ABAEA6",
         line: "#343632",
+        inputLine: "#7D8574",
         accent: "#C5FF38",
       };
 }
@@ -113,16 +115,21 @@ export function B({
   onPress,
   active = false,
   disabled = false,
+  selected,
 }: {
   title: string;
   onPress: () => void;
   active?: boolean;
   disabled?: boolean;
+  selected?: boolean;
 }) {
   const c = usePalette();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled, ...(selected === undefined ? {} : { selected }) }}
+      {...(Platform.OS === "web" && selected !== undefined ? { "aria-pressed": selected } : {})}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
@@ -138,7 +145,7 @@ export function B({
       })}
     >
       <T bold size={14} style={{ color: active ? "#101308" : c.ink }}>
-        {title}
+        {selected ? "✓ " : ""}{title}
       </T>
     </Pressable>
   );

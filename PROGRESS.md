@@ -1,5 +1,7 @@
 # Progress
 
+- Accessibility refinement: selected choices expose state plus a checkmark; input boundary contrast measured at 4.44:1 dark / 4.50:1 light. Playwright exercised Space selection, Escape dismissal and the scrollable statistics sheet at 320 × 422, then visually inspected 390 × 844. Zero console errors; TypeScript passed. Screen-reader hardware testing remains unverified.
+
 - 2026-11-30: Samsung SM-S906N connected and authorized through ADB. UTF-8 fixes JDK 17 autolinking path decoding; Gradle reached Expo native plugin configuration. Added the encoding config plugin. Six domain/SQLite lifecycle tests and TypeScript passed after fixing gradual ascent and live GPS jump rejection. Native install and lock-screen delivery are pending APK creation.
 
 30 November update. MapLibre GL JS upgraded to 6.20 with locally served ES module workers. Browser map rendered and style/zoom/recenter controls passed. Critical npm audit count is zero, with 5 high and 16 moderate items remaining in dependencies. TypeScript and five tests passed. Fixed browser location unsubscribe using a platform-specific adapter and verified pause/resume/save in Playwright. Added lifetime statistics and personal records. Android SDK/NDK and verified Gradle are available; native compilation is in progress. No Android device is attached.
