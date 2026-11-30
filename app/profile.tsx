@@ -6,7 +6,7 @@ import { Choices, Field } from "../src/components/form";
 import { repo } from "../src/data/db";
 import { history, distance, useRefresh } from "../src/data/hooks";
 import { share } from "../src/data/share";
-import { sections } from "../src/domain/model";
+import { sections, seconds, clock } from "../src/domain/model";
 export default function Profile() {
   useRefresh();
   const pref = usePrefs(),
@@ -50,6 +50,21 @@ export default function Profile() {
           )}{" "}
           {pref.imperial ? "mi" : "km"}
         </T>
+      </Card>
+      <Card>
+        <T bold>Lifetime activity</T>
+        <T>{distance(all.reduce((total,s)=>total+s.stats.distance,0),pref.imperial)} {pref.imperial?'mi':'km'} recorded</T>
+        <T>{clock(all.reduce((total,s)=>total+seconds(s),0))} total time</T>
+        <T>{Math.round(all.reduce((total,s)=>total+s.stats.gain,0))} m elevation gain</T>
+      </Card>
+      <Card>
+        <T bold>Personal records</T>
+        {all.length === 0 && <T muted>Save your first activity to establish a personal best.</T>}
+        {sports.map(sport=>{
+          const records=all.filter(s=>s.sport===sport);
+          if(!records.length)return null;
+          return <View key={sport} style={{gap:6}}><T bold>{sport}</T><T muted>Longest distance {distance(records.reduce((best,s)=>Math.max(best,s.stats.distance),0),pref.imperial)} {pref.imperial?'mi':'km'} · Longest time {clock(records.reduce((best,s)=>Math.max(best,seconds(s)),0))}</T></View>
+        })}
       </Card>
       <Card>
         <T bold>Username</T>

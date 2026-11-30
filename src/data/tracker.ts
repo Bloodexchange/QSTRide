@@ -2,6 +2,7 @@ import * as L from "expo-location";
 import { Platform } from "react-native";
 import { repo } from "./db";
 import { TASK, ingest } from "./task";
+import {watchForeground} from './locationWatcher';
 import { Sport, Session } from "../domain/model";
 let watch: L.LocationSubscription | undefined;
 export const active = repo.active;
@@ -9,10 +10,7 @@ export const foregroundOnly = () => !!watch;
 async function listen(background: boolean) {
   if (!background) {
     if (!watch)
-      watch = await L.watchPositionAsync(
-        { accuracy: L.Accuracy.High, distanceInterval: 5 },
-        (l) => ingest([l]),
-      );
+      watch = await watchForeground(l=>ingest([l]));
     return;
   }
   if (!(await L.hasStartedLocationUpdatesAsync(TASK)))

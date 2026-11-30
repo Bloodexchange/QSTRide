@@ -1,4 +1,6 @@
 # Progress
+
+30 November update. MapLibre GL JS upgraded to 6.20 with locally served ES module workers. Browser map rendered and style/zoom/recenter controls passed. Critical npm audit count is zero, with 5 high and 16 moderate items remaining in dependencies. TypeScript and five tests passed. Fixed browser location unsubscribe using a platform-specific adapter and verified pause/resume/save in Playwright. Added lifetime statistics and personal records. Android SDK/NDK and verified Gradle are available; native compilation is in progress. No Android device is attached.
 Initial inspection: empty repository with local design skills. Read UI UX Pro Max, Animate, Apple Design and Better Interface. Native motion uses Reanimated. MapLibre 11.4 supports Expo 54 / RN 0.81 new architecture. Headroom and Playwright tools discovered.
 
 ## Implementation ledger

@@ -79,6 +79,7 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
   const track = load("../src/data/tracker.ts", {
     "./db": { repo },
     "./task": task,
+    "./locationWatcher": {watchForeground: location.watchPositionAsync},
     "react-native": { Platform: { OS: "android" } },
     "expo-location": location,
   });
