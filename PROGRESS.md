@@ -1,5 +1,7 @@
 # Progress
 
+- Added an Android acceptance procedure for the standalone APK, permission denial, real lock-screen and offline fixes, pause boundaries, persistence, GPX and forced-stop recovery. Device checks remain pending.
+
 - Cold-start recovery now preserves the route, pauses at the last reliable location time and clears any stale native task registration. Resuming starts a new segment. All six Node tests, including the SQLite lifecycle regression with a simulated runtime restart, and TypeScript passed. Playwright at 390 × 844 delivered a controlled location, reloaded the page, confirmed the retained fix, resumed and discarded the draft. No console errors in the successful run. The Android retry resolved all eight cached React Native project paths and reached native configuration.
 
 - Headroom round trip verified byte for byte. Gradle resolved Expo modules and failed on React Native variants because a cached autolinking JSON file still held misdecoded paths. Invalidated that generated file and restarted with UTF-8. The Windows build script now refreshes it. APK pending and no device currently connected.

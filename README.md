@@ -25,4 +25,16 @@ Native background delivery and battery usage still require a physical device tes
 The dependency audit after updating MapLibre GL JS reports zero critical issues, five high and sixteen moderate issues in the SDK dependency tree. A distribution release needs an SDK/dependency upgrade review and a private signing key. The current native project uses a development signing configuration.
 
 ## Test commands
-Run `npm test`, `npm run typecheck` and `npx expo install --check`. See PROGRESS.md for executed checks. For native acceptance, walk or inject an emulator route, lock/unlock, pause while moving, resume, disconnect network, save, reopen and export GPX. Check location denial and interrupted sessions. Repeat on a physical device to assess battery and lock-screen delivery.
+Run `npm test`, `npm run typecheck` and `npx expo install --check`. See PROGRESS.md for executed checks.
+
+### Android acceptance
+
+1. Run `adb devices -l`, then `adb install -r QSTRide-arm64.apk` on an authorized ARM64 device. Launch QSTRide and confirm it opens independently of Metro.
+2. Deny foreground location once and confirm the app reports the missing permission without creating an activity. Retry with precise location enabled. Check Profile's GPS permission status and enable background access for the lock-screen test.
+3. Start a walking activity outdoors. Wait for a fix and a few accepted points, then lock the screen, continue walking, and unlock. Confirm accepted points and distance increased while the screen was locked.
+4. Pause and keep walking. Elapsed time and accepted point count should freeze. Resume and confirm the map does not connect the gap across the pause.
+5. Turn off Wi-Fi and mobile data with location still enabled. Walk far enough to receive more fixes. Confirm GPS points still arrive, then finish and save offline. The map can lose tiles while offline.
+6. Reopen the saved activity and check its route, charts and local persistence after closing and reopening the app. Export GPX and inspect point count, segment boundaries and hidden ends on a route long enough to extend past the privacy radius.
+7. Start a disposable test activity and wait for a fix. Run `adb shell am force-stop app.qstride.mobile`, reopen QSTRide and confirm the draft is paused with its stored points. Resume and verify that the recording starts a new segment. Confirm discard removes the draft.
+
+An emulator with an injected route can exercise the workflow and persistence. Use a physical device to verify satellite fixes, lock-screen delivery and battery behaviour. Avoid publishing test routes containing personal locations.
