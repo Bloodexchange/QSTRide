@@ -19,6 +19,10 @@ $previousNodeEnv = $env:NODE_ENV
 $previousJavaOptions = $env:JAVA_TOOL_OPTIONS
 Push-Location $projectRoot
 try {
+    & node.exe -e "const path = process.cwd(); process.exit(Number(path.toLowerCase() !== require('node:fs').realpathSync.native(path).toLowerCase()))"
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Build from a canonical path. A subst drive or junction can mix filesystem roots during React Native codegen. Use a separate checkout in a regular ASCII directory.'
+    }
     $env:NODE_ENV = 'production'
     $env:JAVA_TOOL_OPTIONS = "$previousJavaOptions -Dfile.encoding=UTF-8".Trim()
     if (-not (Test-Path -LiteralPath 'android/gradlew.bat')) {
