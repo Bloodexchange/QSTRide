@@ -1,6 +1,6 @@
 # Progress
 
-- Android build reached React Native codegen. MapLibre failed because Subst exposed the codegen script on R: while dependencies resolved to C:. Created a separate checkout under a regular ASCII path and switched the build procedure to it. The script rejects path aliases before invoking Gradle. Clean dependency installation and Expo prebuild succeeded there and the new Gradle run started.
+- On the Subst drive, MapLibre codegen failed because paths mixed R: and C:. In a separate checkout on a regular ASCII path, clean dependency installation, Expo prebuild, autolinking and Gradle codegen for MapLibre and the other native modules succeeded. Gradle reached ARM64 CMake configuration. APK creation and device tests remain pending.
 
 - Added an Android acceptance procedure for the standalone APK, permission denial, real lock-screen and offline fixes, pause boundaries, persistence, GPX and forced-stop recovery. Device checks remain pending.
 
