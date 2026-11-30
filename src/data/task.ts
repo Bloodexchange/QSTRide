@@ -1,7 +1,7 @@
 import * as Task from "expo-task-manager";
 import type { LocationObject } from "expo-location";
 import { repo } from "./db";
-import { accept } from "../domain/model";
+import { accept, plausible, maxSpeed } from "../domain/model";
 export const TASK = "qstride-route-v1";
 export function ingest(locations: LocationObject[]) {
   repo.atomic(() => {
@@ -18,6 +18,7 @@ export function ingest(locations: LocationObject[]) {
         acc: c.accuracy ?? Infinity,
         alt:
           c.altitudeAccuracy !== null &&
+          c.altitude !== null && Number.isFinite(c.altitude) &&
           c.altitudeAccuracy >= 0 &&
           c.altitudeAccuracy <= 20
             ? c.altitude
@@ -25,8 +26,8 @@ export function ingest(locations: LocationObject[]) {
         seg: s.seg,
       };
       const latestReading = repo.reading(s.id);
-      if (accept(p,undefined,s.sport) && (!latestReading || p.t > latestReading.t)) {
-        const speed = c.speed != null && Number.isFinite(c.speed) && c.speed >= 0 && c.speed <= 35 ? c.speed : null;
+      if (plausible(p, latestReading, s.sport)) {
+        const speed = c.speed != null && Number.isFinite(c.speed) && c.speed >= 0 && c.speed < maxSpeed[s.sport] ? c.speed : null;
         repo.updateReading(s.id,{...p,speed});
       }
       if (accept(p, prev, s.sport)) {

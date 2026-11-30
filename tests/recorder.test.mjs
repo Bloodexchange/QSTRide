@@ -103,6 +103,9 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
   assert.equal(repo.fixes(s.id).length,1);
   assert.equal(repo.reading(s.id).t,s.since+500);
   assert.equal(repo.reading(s.id).speed,0);
+  await callback({data:{locations:[{timestamp:s.since+1000,coords:{...coords,longitude:1,speed:90}}]}});
+  assert.equal(repo.reading(s.id).t,s.since+500, "a jump must not move the live GPS marker");
+  assert.equal(repo.fixes(s.id).length,1);
   await track.pause();
   assert.equal(registered, false);
   callback({ data: { locations: [{ timestamp: s.since + 1000, coords }] } });

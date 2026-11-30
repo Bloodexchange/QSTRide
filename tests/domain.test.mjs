@@ -47,3 +47,13 @@ test("privacy clip prevents endpoints reappearing in GPX", () => {
 test("paused clock freezes", () => {
   assert.equal(seconds({ state: "paused", elapsed: 9000, since: 1 }, 50000), 9);
 });
+
+test("gradual ascent accumulates while small altitude noise and gaps do not", () => {
+  const route = (altitudes) => altitudes.map((alt, i) => ({...point(i * 10000, i * 0.0001), alt}));
+  assert.equal(metrics(route([100,101,102,103,104,105,106])).gain, 6);
+  assert.equal(metrics(route([100,101,100,99,100,101])).gain, 0);
+  assert.equal(metrics(route([100,null,110,111,112])).gain, 2);
+  const gap = route([100,120]);
+  gap[1].seg = 1;
+  assert.equal(metrics(gap).gain, 0);
+});

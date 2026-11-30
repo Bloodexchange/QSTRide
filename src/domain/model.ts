@@ -33,7 +33,10 @@ export function meters(a: Fix, b: Fix) {
 export function contiguous(a: Fix, b: Fix) {
   return a.seg === b.seg && b.t > a.t && b.t - a.t <= 90000;
 }
-export function accept(p: Fix, prev: Fix | undefined, sport: Sport) {
+export const maxSpeed: Record<Sport, number> = {
+  Cycling: 35, Running: 13, Walking: 5, Hiking: 7,
+};
+export function plausible(p: Fix, prev: Fix | undefined, sport: Sport) {
   if (
     ![p.t, p.lat, p.lon, p.acc].every(Number.isFinite) ||
     Math.abs(p.lat) > 90 ||
@@ -45,12 +48,12 @@ export function accept(p: Fix, prev: Fix | undefined, sport: Sport) {
   if (!prev) return true;
   if (p.t <= prev.t) return false;
   if (!contiguous(prev, p)) return true;
-  const d = meters(prev, p);
-  return (
-    d >= Math.max(3, Math.min(12, (p.acc + prev.acc) / 4)) &&
-    (d * 1000) / (p.t - prev.t) <
-      { Cycling: 35, Running: 13, Walking: 5, Hiking: 7 }[sport]
-  );
+  return (meters(prev, p) * 1000) / (p.t - prev.t) < maxSpeed[sport];
+}
+export function accept(p: Fix, prev: Fix | undefined, sport: Sport) {
+  if (!plausible(p, prev, sport)) return false;
+  return !prev || !contiguous(prev, p) ||
+    meters(prev, p) >= Math.max(3, Math.min(12, (p.acc + prev.acc) / 4));
 }
 export function metrics(points: Fix[]) {
   let distance = 0,
@@ -60,11 +63,15 @@ export function metrics(points: Fix[]) {
     speed = 0,
     movingDistance = 0;
   const speeds: { t: number; v: number }[] = [];
+  let altitudeAnchor = points[0]?.alt ?? null;
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
       b = points[i];
     speed = 0;
-    if (!contiguous(a, b)) continue;
+    if (!contiguous(a, b)) {
+      altitudeAnchor = b.alt;
+      continue;
+    }
     const d = meters(a, b),
       dt = (b.t - a.t) / 1000;
     speed = d / dt;
@@ -74,8 +81,13 @@ export function metrics(points: Fix[]) {
       movingDistance += d;
     }
     max = Math.max(max, speed);
-    if (a.alt !== null && b.alt !== null && b.alt - a.alt >= 2)
-      gain += b.alt - a.alt;
+    // Accumulate a gradual climb without counting sub-two-metre GPS noise.
+    // Reset across missing altitude or disconnected route segments.
+    if (b.alt === null || altitudeAnchor === null) altitudeAnchor = b.alt;
+    else if (Math.abs(b.alt - altitudeAnchor) >= 2) {
+      gain += Math.max(0, b.alt - altitudeAnchor);
+      altitudeAnchor = b.alt;
+    }
     speeds.push({ t: b.t, v: speed });
   }
   return {
