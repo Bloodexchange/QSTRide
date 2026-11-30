@@ -13,3 +13,5 @@ Initial inspection: empty repository with local design skills. Read UI UX Pro Ma
 6. Analytics. Connected weekly distance, time, ascent, goals, measured speed and elevation charts, running pace and session timeline to locally recorded activities.
 7. Motion. Added reduced-motion-aware measurement transitions and a swipe-dismiss statistics sheet. Profile, History and Explore share selectable filters.
 8. Validation in progress. Playwright opened the local preview at 390 × 844. Verified the startup page beside the Codex chat inside the existing VS Code workspace. The installed MCP exposes its own browser. ADB reported zero connected devices. Physical background delivery still needs device validation.
+
+- 2026-11-30: Tested all three Headroom commands: local retrieval works, compression noop (0 tokens saved), configured proxy unavailable. Reproduced and resolved Expo autolinking failure caused by drive-root project path. Autolinking succeeds at R:/QSTRide; Android assembleRelease restarted. APK and device execution remain unverified.

@@ -9,12 +9,12 @@ Use Node 22.13+ and npm. Run `npm ci`, then `npm start` for an installed develop
 For a persistent VS Code preview on port 8081 run `node scripts/preview.cjs`. This keeps Metro running across development phases and retries after an unexpected bundler exit.
 Install JDK 17, Android SDK Platform 36, build tools, NDK 27.1.12297006 and CMake. Set ANDROID_HOME and JAVA_HOME. Run `npx expo prebuild --platform android` and `npx expo run:android` with an attached device. Expo Go cannot load MapLibre or run this background task. For a self-contained local APK run `android/gradlew.bat -p android assembleRelease`. The default generated release variant uses the local development signing key. Supply your own private signing configuration for store distribution. Keep signing material outside source control. Build iOS with Xcode on macOS.
 
+On Windows, use an ASCII build path with a project subfolder. If using `subst`, map the parent directory (for example `R:/QSTRide`), not the project itself to a drive root: Expo autolinking skips a filesystem root when locating package.json.
+
 ## Recording and privacy
 Choose a sport, allow precise and background location, start, pause/resume, finish, then save. Android uses a foreground service. Native sessions and points persist in SQLite. On restart an interrupted session can be resumed or saved. System force-stop, battery restrictions and withdrawn permissions can interrupt delivery. GPS requires a usable satellite/location fix. Map tiles require network access. No downloadable offline map packs. OpenFreeMap, OpenMapTiles and OpenStreetMap attribution is shown on maps.
 
 Saved map previews and exports hide fixes within 200 metres of the first and last points by default, including return visits. Complete records stay locally available to the user. This setting cannot guarantee anonymity. Browser preview uses browser-local storage, browser location and foreground tracking. Changing origin or clearing site data affects preview history.
-
-## Verification
 
 ## Current limitations
 
