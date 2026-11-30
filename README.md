@@ -5,6 +5,8 @@ Every Move Matters. A local-first activity recorder built with Expo, React Nativ
 Use Node 22.13+ and npm. Run `npm ci`, then `npm start` for an installed development client. For the browser run `npm run web -- --localhost --port 8081`. Open http://localhost:8081. In VS Code use the **QSTRide · Live preview** launch configuration. Metro serves Fast Refresh. Playwright uses a separate browser context on the same address.
 
 ## Android
+
+For a persistent VS Code preview on port 8081 run `node scripts/preview.cjs`. This keeps Metro running across development phases and retries after an unexpected bundler exit.
 Install JDK 17, Android SDK Platform 36, build tools, NDK 27.1.12297006 and CMake. Set ANDROID_HOME and JAVA_HOME. Run `npx expo prebuild --platform android` and `npx expo run:android` with an attached device. Expo Go cannot load MapLibre or run this background task. For a self-contained local APK run `android/gradlew.bat -p android assembleRelease`. The default generated release variant uses the local development signing key. Supply your own private signing configuration for store distribution. Keep signing material outside source control. Build iOS with Xcode on macOS.
 
 ## Recording and privacy

@@ -51,7 +51,7 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
   });
   let callback,
     registered = false,
-    allowed = false;
+    allowed = false, background = true, watching = false;
   const task = load("../src/data/task.ts", {
     "./db": { repo },
     "../domain/model": model,
@@ -66,7 +66,8 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
     Accuracy: { High: 4 },
     ActivityType: { Fitness: 3 },
     requestForegroundPermissionsAsync: async () => ({ granted: allowed }),
-    requestBackgroundPermissionsAsync: async () => ({ granted: true }),
+    requestBackgroundPermissionsAsync: async () => ({ granted: background }),
+    watchPositionAsync: async () => {watching=true; return {remove(){watching=false}};},
     hasStartedLocationUpdatesAsync: async () => registered,
     startLocationUpdatesAsync: async () => {
       registered = true;
@@ -112,5 +113,14 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
   assert.equal(repo.sessions()[0].state, "saved");
   repo.remove(s.id);
   assert.equal(repo.fixes(s.id).length, 0);
+  background = false;
+  await track.start("Hiking");
+  assert.equal(track.foregroundOnly(), true);
+  assert.equal(registered, false);
+  await track.recover();
+  assert.equal(track.active().state, "recording");
+  await track.discard();
+  assert.equal(watching, false);
+  assert.equal(track.active(), undefined);
   db.close();
 });

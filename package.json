@@ -4,6 +4,8 @@
   "private": true,
   "main": "index.js",
   "scripts": {
+    "postinstall": "node scripts/map-assets.cjs",
+    "preview": "node scripts/preview.cjs",
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -28,7 +30,7 @@
     "expo-status-bar": "~3.0.9",
     "expo-task-manager": "~14.0.9",
     "lucide-react-native": "0.562.0",
-    "maplibre-gl": "5.15.0",
+    "maplibre-gl": "6.20.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
@@ -42,8 +44,8 @@
     "zustand": "^5.0.0"
   },
   "devDependencies": {
-    "@types/react": "~19.1.10",
     "@types/geojson": "^7946.0.0",
+    "@types/react": "~19.1.10",
     "typescript": "~5.9.2"
   }
 }

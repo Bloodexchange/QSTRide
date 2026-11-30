@@ -1,4 +1,6 @@
 node_modules/
+public/maplibre/
+QSTRide-*.apk
 .expo/
 dist/
 android/

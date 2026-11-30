@@ -1,19 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
-import maplibregl from "maplibre-gl";
+import type * as GL from "maplibre-gl";
+import {loadRenderer} from "./loadRenderer.web";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { RouteProps, lines, view } from "./mapData";
 import { T, B, row } from "./ui";
 import { View } from "react-native";
 export default function RouteMap(props: RouteProps) {
   const el = useRef<HTMLDivElement>(null),
-    map = useRef<maplibregl.Map | null>(null),
+    map = useRef<GL.Map | null>(null),
     latest = useRef(props);
   latest.current = props;
   const [bright, setBright] = useState(false),
-    [error, setError] = useState(false);
+    [error, setError] = useState(false),
+    [maplibregl, setRenderer] = useState<typeof GL>();
+  useEffect(()=>{let mounted=true;loadRenderer().then(module=>{if(mounted)setRenderer(module)}).catch(()=>{if(mounted)setError(true)});return ()=>{mounted=false}},[]);
   useEffect(() => {
-    if (!el.current) return;
-    let m: maplibregl.Map;
+    if (!el.current || !maplibregl) return;
+    let m: GL.Map;
     try {
       m = new maplibregl.Map({
         container: el.current,
@@ -49,19 +52,19 @@ export default function RouteMap(props: RouteProps) {
     } catch {
       setError(true);
     }
-  }, [bright]);
+  }, [bright,maplibregl]);
   useEffect(() => {
     const s = map.current?.getSource("track") as
-      | maplibregl.GeoJSONSource
+      | GL.GeoJSONSource
       | undefined;
     s?.setData(lines(props.groups));
   }, [props.groups]);
   useEffect(() => {
-    if (!map.current || !props.live) return;
+    if (!map.current || !maplibregl || !props.live) return;
     const marker = new maplibregl.Marker({color:"#5C8000"})
       .setLngLat([props.live.lon, props.live.lat]).addTo(map.current);
     return () => {marker.remove()};
-  }, [props.live?.lat, props.live?.lon, bright]);
+  }, [props.live?.lat, props.live?.lon, bright, maplibregl]);
   return (
     <View style={{ gap: 8 }}>
       <div
