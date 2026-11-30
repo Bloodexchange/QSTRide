@@ -11,6 +11,8 @@ Install JDK 17, Android SDK Platform 36, build tools, NDK 27.1.12297006 and CMak
 
 On Windows, use an ASCII build path with a project subfolder. If using `subst`, map the parent directory (for example `R:/QSTRide`), not the project itself to a drive root: Expo autolinking skips a filesystem root when locating package.json.
 
+After setting the SDK/JDK environment variables, run `powershell -File scripts/build-android.ps1`. It builds arm64 by default with one worker, uses UTF-8 for Windows paths, copies the APK into the repository root and prints SHA-256. For an x86_64 emulator add `-Architecture x86_64`. This command uses the generated development signing key unless you configure private release signing separately.
+
 ## Recording and privacy
 Choose a sport, allow precise and background location, start, pause/resume, finish, then save. Android uses a foreground service. Native sessions and points persist in SQLite. On restart an interrupted session can be resumed or saved. System force-stop, battery restrictions and withdrawn permissions can interrupt delivery. GPS requires a usable satellite/location fix. Map tiles require network access. No downloadable offline map packs. OpenFreeMap, OpenMapTiles and OpenStreetMap attribution is shown on maps.
 
