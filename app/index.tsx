@@ -17,7 +17,7 @@ import {
   usePrefs,
   usePalette,
 } from "../src/components/ui";
-import { Chart } from "../src/components/Chart";
+import { WeeklyChart } from "../src/components/Chart";
 import { history, useRefresh, distance, elevation } from "../src/data/hooks";
 import { seconds, clock } from "../src/domain/model";
 import { active } from "../src/data/tracker";
@@ -27,16 +27,17 @@ export default function Home() {
     c = usePalette(),
     all = history(),
     today = new Date(),
+    todayIndex = (today.getDay() + 6) % 7,
     days = Array.from(
-      { length: 7 },
+      { length: 8 },
       (_, i) =>
         new Date(
           today.getFullYear(),
           today.getMonth(),
-          today.getDate() - ((today.getDay() + 6) % 7) + i,
+          today.getDate() - todayIndex + i,
         ),
     ),
-    week = all.filter((s) => s.start >= days[0].getTime()),
+    week = all.filter((s) => s.start >= days[0].getTime() && s.start < days[7].getTime()),
     total = week.reduce((n, s) => n + s.stats.distance, 0),
     unit = p.imperial ? "mi" : "km",
     go = (s: string) =>
@@ -92,20 +93,17 @@ export default function Home() {
             {unit}
           </T>
         </T>
-        <Chart
-          weekly
-          values={days.map(
-            (d) =>
+        <WeeklyChart
+          days={days.slice(0, 7).map((day, index) => ({
+            label: day.toLocaleDateString(undefined, { weekday: "long" }),
+            shortLabel: day.toLocaleDateString(undefined, { weekday: "short" }),
+            distance:
               week
-                .filter(
-                  (s) => new Date(s.start).toDateString() === d.toDateString(),
-                )
-                .reduce((n, s) => n + s.stats.distance, 0) /
+                .filter((s) => s.start >= day.getTime() && s.start < days[index + 1].getTime())
+                .reduce((totalDistance, s) => totalDistance + s.stats.distance, 0) /
               (p.imperial ? 1609.344 : 1000),
-          )}
-          labels={days.map((d) =>
-            d.toLocaleDateString("en", { weekday: "long" }),
-          )}
+          }))}
+          todayIndex={todayIndex}
           unit={unit}
         />
         <View style={{ ...row, justifyContent: "space-between" }}>

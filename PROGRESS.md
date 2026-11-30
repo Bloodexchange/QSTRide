@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-01: Fixed weekday alignment, locale consistency and day selection on Home. Playwright verified all seven Russian labels, no clipping or overlapping controls, pointer and Enter selection at 390 × 844 and 320 × 844. Visually inspected the 390 × 844 capture. No console errors in that run. ADB sees the authorized Samsung (Android API 36, ARM64).
+
 - On the Subst drive, MapLibre codegen failed because paths mixed R: and C:. In a separate checkout on a regular ASCII path, clean dependency installation, Expo prebuild, autolinking and Gradle codegen for MapLibre and the other native modules succeeded. Gradle reached ARM64 CMake configuration. APK creation and device tests remain pending.
 
 - Added an Android acceptance procedure for the standalone APK, permission denial, real lock-screen and offline fixes, pause boundaries, persistence, GPX and forced-stop recovery. Device checks remain pending.

@@ -1,20 +1,91 @@
 import React, { useState } from "react";
 import { View, Pressable } from "react-native";
-import Svg, { Polyline, Line, Rect, Text as SvgText } from "react-native-svg";
+import Svg, { Polyline, Line } from "react-native-svg";
 import { T, usePalette } from "./ui";
+
+export function WeeklyChart({
+  days,
+  todayIndex,
+  unit,
+}: {
+  days: { label: string; shortLabel: string; distance: number }[];
+  todayIndex: number;
+  unit: string;
+}) {
+  const c = usePalette();
+  const [selectedIndex, setSelectedIndex] = useState<number>();
+  const selected = selectedIndex ?? todayIndex;
+  const max = Math.max(0, ...days.map((day) => day.distance));
+  const plotHeight = max > 0 ? 56 : 24;
+  const measurement = (day: (typeof days)[number]) =>
+    day.label + " · " + day.distance.toFixed(2) + " " + unit;
+
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: "row" }}>
+        {days.map((day, index) => {
+          const selectedDay = index === selected;
+          const barHeight = day.distance > 0
+            ? Math.max(3, plotHeight * day.distance / max)
+            : 2;
+          return (
+            <Pressable
+              key={day.label}
+              accessibilityRole="button"
+              accessibilityLabel={measurement(day)}
+              accessibilityState={{ selected: selectedDay }}
+              onPress={() => setSelectedIndex(index)}
+              style={({ pressed }) => ({
+                flex: 1,
+                minHeight: 52,
+                paddingTop: 4,
+                paddingBottom: 6,
+                gap: 7,
+                borderRadius: 8,
+                alignItems: "center",
+                backgroundColor: pressed || selectedDay ? c.bg : "transparent",
+              })}
+            >
+              <View
+                style={{
+                  height: plotHeight,
+                  width: "100%",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                }}
+                aria-hidden
+              >
+                <View
+                  style={{
+                    height: barHeight,
+                    width: "55%",
+                    maxWidth: 28,
+                    borderRadius: 4,
+                    backgroundColor: selectedDay ? c.accent : day.distance > 0 ? c.muted : c.line,
+                  }}
+                />
+              </View>
+              <T size={11} bold={selectedDay} muted={!selectedDay}>{day.shortLabel}</T>
+            </Pressable>
+          );
+        })}
+      </View>
+      <T size={13} muted>{measurement(days[selected])}</T>
+    </View>
+  );
+}
+
 export function Chart({
   values,
   labels,
   unit,
-  weekly = false,
 }: {
   values: number[];
   labels: string[];
   unit: string;
-  weekly?: boolean;
 }) {
   const c = usePalette(),
-    [idx, set] = useState(weekly ? (new Date().getDay()+6)%7 : 0),
+    [idx, set] = useState(0),
     [width, setWidth] = useState(1);
   if (!values.length) return <T muted>No measurements yet</T>;
   const max = values.reduce((a,b)=>Math.max(a,b),1),
@@ -41,23 +112,20 @@ export function Chart({
         {[12, 42, 72].map((y) => (
           <Line key={y} x1={0} x2={300} y1={y} y2={y} stroke={c.line} />
         ))}
-        {weekly ? values.map((value,i)=><React.Fragment key={i}>
-          <Rect x={i*300/7+9} y={Math.min(57,y(value)*.8)} width={24} height={Math.max(2,60-y(value)*.8)} rx={2} fill={i===at?c.accent:c.muted}/>
-          <SvgText x={i*300/7+21} y={77} textAnchor="middle" fill={i===at?c.ink:c.muted} fontSize={11}>{labels[i].slice(0,2).toUpperCase()}</SvgText>
-        </React.Fragment>) : <Polyline
+        <Polyline
           points={values.map((v, i) => x(i) + "," + y(v)).join(" ")}
           stroke={c.accent}
           strokeWidth={3}
           fill="none"
-        />}
-        {!weekly && <Line
+        />
+        <Line
           x1={x(at)}
           x2={x(at)}
           y1={0}
           y2={75}
           stroke={c.muted}
           strokeDasharray="2 4"
-        />}
+        />
       </Svg>
       <T size={13} muted>
         {labels[at]} · {values[at].toFixed(2)} {unit} ›
