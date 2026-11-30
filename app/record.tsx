@@ -27,7 +27,8 @@ export default function Record() {
       [s?.id, s && repo.latest(s.id)?.t],
     ),
     m = React.useMemo(() => metrics(points), [points]),
-    last = points.at(-1),
+    live = s ? repo.reading(s.id) : undefined,
+    last = live ?? points.at(-1),
     fresh = last && Date.now() - last.t < 30000;
   async function run(fn: () => unknown) {
     if (busy) return;
@@ -88,7 +89,7 @@ export default function Record() {
         <T>
           Speed{" "}
           {fresh && s?.state === "recording"
-            ? velocity(m.speed, pref.imperial)
+            ? (live?.speed != null ? velocity(live.speed, pref.imperial) : "—")
             : "—"}
         </T>
       </Card>

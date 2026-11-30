@@ -24,6 +24,11 @@ export function ingest(locations: LocationObject[]) {
             : null,
         seg: s.seg,
       };
+      const latestReading = repo.reading(s.id);
+      if (accept(p,undefined,s.sport) && (!latestReading || p.t > latestReading.t)) {
+        const speed = c.speed != null && Number.isFinite(c.speed) && c.speed >= 0 && c.speed <= 35 ? c.speed : null;
+        repo.updateReading(s.id,{...p,speed});
+      }
       if (accept(p, prev, s.sport)) {
         repo.add(s.id, p);
         prev = p;

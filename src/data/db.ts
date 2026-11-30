@@ -1,5 +1,5 @@
 import * as SQLite from "expo-sqlite";
-import type { Session, Fix } from "../domain/model";
+import type { Session, Fix, Reading } from "../domain/model";
 let conn: SQLite.SQLiteDatabase | undefined;
 function db() {
   if (conn) return conn;
@@ -9,10 +9,16 @@ function db() {
  CREATE UNIQUE INDEX IF NOT EXISTS active_session ON sessions((1)) WHERE state!='saved';
  CREATE TABLE IF NOT EXISTS fixes(id TEXT REFERENCES sessions(id) ON DELETE CASCADE,t INTEGER,lat REAL,lon REAL,alt REAL,acc REAL,seg INTEGER,PRIMARY KEY(id,t));
  CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT);`);
+  d.execSync("CREATE TABLE IF NOT EXISTS readings(id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,v TEXT)");
   conn = d;
   return d;
 }
 export const repo = {
+  reading: (id: string): Reading | undefined => {
+    const row = db().getFirstSync<{v:string}>("SELECT v FROM readings WHERE id=?",id);
+    return row ? JSON.parse(row.v) : undefined;
+  },
+  updateReading: (id:string, value:Reading) => db().runSync("INSERT OR REPLACE INTO readings VALUES(?,?)",id,JSON.stringify(value)),
   active: () => db().getFirstSync<Session>("SELECT * FROM sessions WHERE state!='saved' LIMIT 1") ?? undefined,
   sessions: () =>
     db().getAllSync<Session>("SELECT * FROM sessions ORDER BY start DESC"),

@@ -98,6 +98,10 @@ test("native SQL and recorder lifecycle with controlled location deliveries", as
   };
   callback({ data: { locations: [{ timestamp: s.since, coords }] } });
   assert.equal(repo.fixes(s.id).length, 1);
+  await callback({data:{locations:[{timestamp:s.since+500,coords:{...coords,speed:0}}]}});
+  assert.equal(repo.fixes(s.id).length,1);
+  assert.equal(repo.reading(s.id).t,s.since+500);
+  assert.equal(repo.reading(s.id).speed,0);
   await track.pause();
   assert.equal(registered, false);
   callback({ data: { locations: [{ timestamp: s.since + 1000, coords }] } });

@@ -7,7 +7,9 @@ export type Fix = {
   acc: number;
   seg: number;
 };
+export type Reading = Fix & { speed: number | null };
 export type Session = {
+  // Duration excludes explicit pauses. Moving time is estimated from GPS samples.
   id: string;
   sport: Sport;
   name: string;

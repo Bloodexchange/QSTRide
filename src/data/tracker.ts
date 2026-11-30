@@ -110,7 +110,7 @@ export async function recover() {
     Platform.OS === "web" ||
     !(await L.hasStartedLocationUpdatesAsync(TASK))
   ) {
-    const t = repo.latest(s.id)?.t ?? s.since;
+    const t = repo.reading(s.id)?.t ?? repo.latest(s.id)?.t ?? s.since;
     repo.put({
       ...s,
       state: "paused",
