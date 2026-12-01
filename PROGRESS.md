@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-01: Created a new public GitHub repository at https://github.com/Bloodexchange/QSTRide. Verified it is public, populated and uses main as its default branch. The source history excludes test routes, APKs and signing keys.
+
 - 2026-12-01: Incremental Android release rebuilt successfully, with 737 cached tasks and 23 executed. Verified the updated development signature, installed over the first APK, and launched Record on the Samsung. The Done button is fully above the system navigation bar and tapping it closed the statistics sheet.
 
 - 2026-12-01: On Samsung, the export button opened Android's share chooser with a GPX attachment when full routes were allowed. With Hide ends enabled, the short test route disabled export and showed an explanation. Privacy left enabled. The fixed statistics sheet's Done button opened and closed cleanly in Playwright at 390 × 844 and 320 × 422. Inspected the mobile capture. TypeScript passed.
