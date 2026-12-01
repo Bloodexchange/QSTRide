@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-01: Gradle compiled Expo and Dev Launcher, prepared library metadata and entered release JS bundling. The build checkout includes the verified transitions and chart fix. Samsung remains authorized. The waiting installer now follows the current build process instead of expiring before the APK is produced.
+
 - 2026-12-01: Added brief tab transitions, recording state fades and chart entrances. Playwright verified all five tabs at 390 × 844, recording with two controlled fixes, the statistics sheet, pause, resume, completion, save and keyboard chart inspection. Reduced motion disabled the chart animation. Inspected the completion screenshot. No browser console errors. MapLibre style and WebGL warnings remain. TypeScript and all six tests passed.
 
 - ADB confirmed the Samsung reconnected. Gradle passed the ARM64 C++ builds and reached expo-modules-core Java precompilation. Re-armed APK verification and phone installation after the first wait expired. Headroom snapshot restored exactly with zero tokens saved.
