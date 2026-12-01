@@ -20,7 +20,7 @@ Saved map previews and exports hide fixes within 200 metres of the first and las
 
 ## Current limitations
 
-Native background delivery and battery usage still require a physical device test. GPS moving time, speed between fixes and elevation gain are estimates and depend on sensor accuracy. Altitude is omitted when its accuracy is unavailable or poor. Explicit pause periods and location gaps longer than 90 seconds are excluded from connecting route segments. The avatar currently uses initials. No downloadable offline map packs or cloud sync are implemented. The browser preview's geolocation runs while the page is open.
+Physical Android testing covered locked-screen recording and GPS delivery without network access on a Samsung running Android 16. Battery usage, behaviour on other Android devices and iOS still need device testing. GPS moving time, speed between fixes and elevation gain are estimates and depend on sensor accuracy. Altitude is omitted when its accuracy is unavailable or poor. Explicit pause periods and location gaps longer than 90 seconds are excluded from connecting route segments. The avatar currently uses initials. Map tiles require network access. The browser preview's geolocation runs while the page is open.
 
 The dependency audit after updating MapLibre GL JS reports zero critical issues, five high and sixteen moderate issues in the SDK dependency tree. A distribution release needs an SDK/dependency upgrade review and a private signing key. The current native project uses a development signing configuration.
 
