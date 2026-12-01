@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { Modal, Pressable, View, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Gesture,
   GestureDetector,
   GestureHandlerRootView,
 } from "react-native-gesture-handler";
 import Animated, {
-  FadeIn,
   SlideInDown,
   useReducedMotion,
 } from "react-native-reanimated";
@@ -20,7 +19,8 @@ export default function StatsSheet({
 }) {
   const [open, setOpen] = useState(false),
     c = usePalette(),
-    reduce = useReducedMotion();
+    reduce = useReducedMotion(),
+    { bottom } = useSafeAreaInsets();
   const close = () => setOpen(false);
   const swipe = Gesture.Pan()
     .runOnJS(true)
@@ -57,8 +57,7 @@ export default function StatsSheet({
               maxHeight: "90%",
             }}
           >
-            <ScrollView contentContainerStyle={{flexGrow: 1}}>
-            <SafeAreaView edges={["bottom"]} style={{ padding: 20, gap: 14 }}>
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 20 + bottom, gap: 14 }}>
               <GestureDetector gesture={swipe}>
                 <View style={{ alignItems: "center", padding: 12 }}>
                   <View
@@ -76,7 +75,6 @@ export default function StatsSheet({
               </T>
               {children}
               <B title="Done" active onPress={close} />
-            </SafeAreaView>
             </ScrollView>
           </Animated.View>
         </GestureHandlerRootView>
