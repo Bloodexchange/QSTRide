@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-01: Produced a 58,238,401-byte standalone ARM64 APK with embedded JS and a verified APK v2 development signature. Installed it via ADB and confirmed cold launch on a Samsung running Android API 36. The Record screen reported foreground permission denial, then Android granted precise and background location and started the foreground location service. Lock-screen GPS delivery is under test.
+
 - 2026-12-01: Gradle compiled Expo and Dev Launcher, prepared library metadata and entered release JS bundling. The build checkout includes the verified transitions and chart fix. Samsung remains authorized. The waiting installer now follows the current build process instead of expiring before the APK is produced.
 
 - 2026-12-01: Added brief tab transitions, recording state fades and chart entrances. Playwright verified all five tabs at 390 × 844, recording with two controlled fixes, the statistics sheet, pause, resume, completion, save and keyboard chart inspection. Reduced motion disabled the chart animation. Inspected the completion screenshot. No browser console errors. MapLibre style and WebGL warnings remain. TypeScript and all six tests passed.
