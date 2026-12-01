@@ -11,7 +11,6 @@ import {
 import { View, Image } from "react-native";
 import Animated, {
   FadeIn,
-  FadeOut,
   useReducedMotion,
 } from "react-native-reanimated";
 import { repo } from "../src/data/db";
@@ -62,6 +61,7 @@ export default function Layout() {
       <Tabs
         screenOptions={{
           headerShown: false,
+          animation: reduced ? "none" : "fade",
           tabBarActiveTintColor: c.ink,
           tabBarInactiveTintColor: c.muted,
           tabBarStyle: { minHeight: 60, paddingVertical: 4, backgroundColor: c.bg, borderTopColor: c.line },

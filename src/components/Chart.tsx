@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { View, Pressable } from "react-native";
 import Svg, { Polyline, Line } from "react-native-svg";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { T, usePalette } from "./ui";
+
+const fade = FadeIn.duration(160);
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function WeeklyChart({
   days,
@@ -86,7 +90,8 @@ export function Chart({
 }) {
   const c = usePalette(),
     [idx, set] = useState(0),
-    [width, setWidth] = useState(1);
+    [width, setWidth] = useState(1),
+    reduced = useReducedMotion();
   if (!values.length) return <T muted>No measurements yet</T>;
   const max = values.reduce((a,b)=>Math.max(a,b),1),
     min = values.reduce((a,b)=>Math.min(a,b),0),
@@ -94,7 +99,8 @@ export function Chart({
     x = (i: number) => 4 + (292 * i) / Math.max(1, values.length - 1),
     y = (n: number) => 72 - ((n - min) * 65) / (max - min);
   return (
-    <Pressable
+    <AnimatedPressable
+      entering={reduced ? undefined : fade}
       accessibilityRole="button"
       accessibilityLabel="Inspect next chart measurement"
       onLayout={event=>setWidth(Math.max(1,event.nativeEvent.layout.width))}
@@ -130,6 +136,6 @@ export function Chart({
       <T size={13} muted>
         {labels[at]} · {values[at].toFixed(2)} {unit} ›
       </T>
-    </Pressable>
+    </AnimatedPressable>
   );
 }

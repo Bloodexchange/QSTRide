@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Platform } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { Page, Card, T, B, row, sports, usePrefs } from "../src/components/ui";
 import { Choices, confirmRemove } from "../src/components/form";
 import { clock, metrics, seconds, sections, Sport } from "../src/domain/model";
@@ -11,13 +12,16 @@ import { useRefresh, distance, velocity, elevation } from "../src/data/hooks";
 import RouteMap from "../src/components/RouteMap";
 import StatsSheet from "../src/components/StatsSheet";
 import { Reading } from "../src/components/Reading";
+const fade = FadeIn.duration(160);
+
 export default function Record() {
   const pref = usePrefs(),
     params = useLocalSearchParams<{ sport?: string }>(),
     [sport, setSport] = useState(pref.sport),
     [busy, lock] = useState(false),
     [error, fail] = useState(""),
-    { bump } = useRefresh(true);
+    { bump } = useRefresh(true),
+    reduced = useReducedMotion();
   React.useEffect(() => {
     if (params.sport && sports.includes(params.sport)) setSport(params.sport);
   }, [params.sport]);
@@ -54,9 +58,11 @@ export default function Record() {
   );
   return (
     <Page>
-      <T bold size={36}>
-        {s?.state === "finished" ? "Workout complete" : "Record"}
-      </T>
+      <Animated.View key={s?.state ?? "idle"} entering={reduced ? undefined : fade}>
+        <T bold size={36}>
+          {s?.state === "finished" ? "Workout complete" : "Record"}
+        </T>
+      </Animated.View>
       {!s ? (
         <>
           <Choices items={sports} value={sport} set={setSport} />
