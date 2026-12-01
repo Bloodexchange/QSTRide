@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-01: Gradle completed all 828 tasks. A physical walk recorded on the Samsung with the screen locked, as confirmed by the tester. The 0.09 km workout remained in history after force-stop and cold launch. A separate interrupted recording recovered paused with one accepted fix and a stable elapsed timer. No real route coordinates were copied to source control.
+
 - 2026-12-01: Produced a 58,238,401-byte standalone ARM64 APK with embedded JS and a verified APK v2 development signature. Installed it via ADB and confirmed cold launch on a Samsung running Android API 36. The Record screen reported foreground permission denial, then Android granted precise and background location and started the foreground location service. Lock-screen GPS delivery is under test.
 
 - 2026-12-01: Gradle compiled Expo and Dev Launcher, prepared library metadata and entered release JS bundling. The build checkout includes the verified transitions and chart fix. Samsung remains authorized. The waiting installer now follows the current build process instead of expiring before the APK is produced.
