@@ -1,5 +1,7 @@
 # Progress
 
+- ADB confirmed the Samsung reconnected. Gradle passed the ARM64 C++ builds and reached expo-modules-core Java precompilation. Re-armed APK verification and phone installation after the first wait expired. Headroom snapshot restored exactly with zero tokens saved.
+
 - 2026-12-01: Fixed weekday alignment, locale consistency and day selection on Home. Playwright verified all seven Russian labels, no clipping or overlapping controls, pointer and Enter selection at 390 × 844 and 320 × 844. Visually inspected the 390 × 844 capture. No console errors in that run. ADB sees the authorized Samsung (Android API 36, ARM64).
 - The ARM64 build completed the Worklets C++ targets and began compiling Reanimated. The chart fix is in the Android checkout before JS bundling. A local process will verify the arriving APK and attempt installation and launch on the same authorized phone.
 
